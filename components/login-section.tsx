@@ -8,75 +8,90 @@ import Link from "next/link"
 import Image from "next/image"
 import { Play } from "lucide-react"
 
-const roles = {
-  employee: { label: "Employee", email: "Email", note: "Schedule assessments and share verified results." },
-  employer: { label: "Employer", email: "Work email", note: "Request assessments and view candidate reports." },
-}
-type Role = keyof typeof roles
+type AuthMode = "signin" | "signup"
 
 export default function LoginSection() {
-  const [role, setRole] = useState<Role>("employee")
+  const [mode, setMode] = useState<AuthMode>("signin")
   const router = useRouter()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Demo only: there is no backend, so just the role is passed on.
-    router.push(`/services?role=${role}&login=1`)
+    // Demo only: there is no backend, so route to Services with the selected mode.
+    router.push(mode === "signin" ? "/services?login=1" : "/services?signup=1")
   }
 
   return (
     <MotionConfig reducedMotion="user">
-    <section className="py-16 bg-[#000c2a]">
-      <div className="max-w-5xl mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="bg-white rounded-lg overflow-hidden shadow-xl flex flex-col md:flex-row"
-        >
-          {/* Left side video */}
-          <div className="w-full md:w-1/2 flex items-center bg-black">
-            <Link href="/about?play=1" aria-label="Play the SkillKwiz video on About Us" className="relative block w-full aspect-video">
-              <Image src="/images/aboutpage/about_video_thumb.jpg" alt="SkillKwiz skill test desk" fill sizes="(min-width: 768px) 512px, 100vw" className="object-cover" />
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#00418d]/90 text-white">
-                  <Play className="ml-1 h-8 w-8" />
+      <section className="py-16 md:py-20 bg-[#00205b]">
+        <div className="max-w-5xl mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6 }}
+            className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-center"
+          >
+            {/* Left side: Video thumbnail card */}
+            <div className="bg-white rounded-2xl p-4 shadow-xl">
+              <Link
+                href="/about?play=1#about-video"
+                aria-label="Play the SkillKwiz video on About Us"
+                className="group relative block w-full aspect-[4/3] overflow-hidden rounded-lg bg-white"
+              >
+                <Image
+                  src="/images/homepage/8.png"
+                  alt="Skill Assessment Library"
+                  fill
+                  sizes="(min-width: 768px) 480px, 100vw"
+                  className="object-contain"
+                />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 text-white shadow-md transition-transform group-hover:scale-105 group-hover:bg-black/75">
+                    <Play className="ml-0.5 h-6 w-6 fill-white" />
+                  </span>
                 </span>
-              </span>
-            </Link>
-          </div>
+              </Link>
+            </div>
 
-          {/* Right side - Login Form */}
-          <div className="w-full md:w-1/2 bg-[#00418d] p-8 flex items-center">
-            <div className="w-full">
-              <h2 className="text-xl font-bold text-white mb-4">Sign in to Skill Kwiz</h2>
+            {/* Right side: Standalone rounded Sign In / Sign Up card */}
+            <div className="bg-[#004494] rounded-2xl p-7 md:p-8 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <h2 className="text-xl font-bold text-white">
+                  {mode === "signin" ? "Sign in to SkillKwiz" : "Sign up for SkillKwiz"}
+                </h2>
 
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                {(Object.keys(roles) as Role[]).map((key) => (
+                <div className="inline-flex items-center rounded-full bg-[#002a63] p-1">
                   <button
-                    key={key}
                     type="button"
-                    aria-pressed={role === key}
-                    onClick={() => setRole(key)}
-                    className={`rounded-md py-2 font-medium transition-colors duration-300 ${role === key ? "bg-white text-[#00418d]" : "bg-white/15 text-white hover:bg-white/25"}`}
+                    aria-pressed={mode === "signin"}
+                    onClick={() => setMode("signin")}
+                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                      mode === "signin" ? "bg-white text-[#004494]" : "text-white/90 hover:text-white"
+                    }`}
                   >
-                    {roles[key].label} Login
+                    Sign In
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    aria-pressed={mode === "signup"}
+                    onClick={() => setMode("signup")}
+                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                      mode === "signup" ? "bg-white text-[#004494]" : "text-white/90 hover:text-white"
+                    }`}
+                  >
+                    Sign Up
+                  </button>
+                </div>
               </div>
-              <motion.p key={role} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-white/80 mb-4">
-                {roles[role].note}
-              </motion.p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <input
                     type="email"
-                    placeholder={roles[role].email}
-                    aria-label={roles[role].email}
+                    placeholder="Email"
+                    aria-label="Email"
                     required
-                    className="w-full bg-gray-200 text-gray-800 p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-[#00a8e8]"
+                    className="w-full bg-[#e5e7eb] text-gray-800 placeholder-gray-500 px-5 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-[#00a8e8]"
                   />
                 </div>
 
@@ -86,40 +101,61 @@ export default function LoginSection() {
                     placeholder="Password"
                     aria-label="Password"
                     required
-                    className="w-full bg-gray-200 text-gray-800 p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-[#00a8e8]"
+                    className="w-full bg-[#e5e7eb] text-gray-800 placeholder-gray-500 px-5 py-3 rounded-full focus:outline-none focus:ring-2 focus:ring-[#00a8e8]"
                   />
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center text-white">
-                    <input type="checkbox" className="h-4 w-4 mr-2" />
+                <div className="flex items-center justify-between text-sm">
+                  <label className="flex items-center text-white cursor-pointer">
+                    <input type="checkbox" className="h-4 w-4 mr-2 rounded accent-white" />
                     Remember me
                   </label>
-                  <a href="#" className="text-white hover:underline">
+                  <Link href="/services" className="text-white underline hover:text-white/80">
                     Forget Password?
-                  </a>
+                  </Link>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-[#f73e5d] text-white p-3 rounded-md font-medium hover:bg-opacity-90 transition-all"
+                  className="w-full bg-[#f73e5d] text-white py-3 rounded-full font-semibold hover:bg-opacity-90 transition-all shadow-md"
                 >
-                  Sign In as {roles[role].label}
+                  {mode === "signin" ? "Sign In" : "Sign Up"}
                 </button>
 
-                <div className="text-center text-white">
-                  <p className="mb-2">— Or Login with —</p>
-                  <div className="flex justify-center space-x-4">
-                    <button type="button" className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
-                          fill="white"
-                        />
-                        <path d="M17.2 10.8H12.8V7.2H11.2V10.8H6.8V12.4H11.2V16H12.8V12.4H17.2V10.8Z" fill="#DB4437" />
-                      </svg>
+                <p className="text-center text-sm text-white/90 pt-1">
+                  {mode === "signin" ? "Don't have an account? " : "Already have an account? "}
+                  {mode === "signin" ? (
+                    <Link href="/services?signup=1" className="font-semibold text-[#f6c648] hover:underline">
+                      Sign Up on Services
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setMode("signin")}
+                      className="font-semibold text-[#f6c648] hover:underline"
+                    >
+                      Sign In
                     </button>
-                    <button type="button" className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                  )}
+                </p>
+
+                <div className="text-center text-white pt-1">
+                  <p className="text-xs text-white/80 mb-3">— Or Login with —</p>
+                  <div className="flex justify-center space-x-3">
+                    <button
+                      type="button"
+                      aria-label="Sign in with Google"
+                      onClick={() => router.push("/services?login=1")}
+                      className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+                    >
+                      <img src="/images/homepage/google 1.svg" alt="Google" className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Sign in with Apple"
+                      onClick={() => router.push("/services?login=1")}
+                      className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+                    >
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M17.0532 12.5282C17.0699 14.0268 17.6762 15.4512 18.7212 16.4962C18.7678 16.5428 18.7911 16.6077 18.7857 16.6733C18.5987 17.6267 18.2697 18.5467 17.8122 19.3992C17.4222 20.1372 16.5372 21.0792 15.6392 21.0852C14.8042 21.0912 14.5022 20.6142 13.5372 20.6142C12.5722 20.6142 12.2342 21.0672 11.4522 21.0912C10.6042 21.1152 9.63221 20.0702 9.23421 19.3362C8.0022 17.3882 7.0252 13.7852 8.3042 11.3582C8.9342 10.1522 10.1042 9.3882 11.3642 9.3642C12.1762 9.3402 12.9342 9.8702 13.4582 9.8702C13.9822 9.8702 14.9232 9.2342 15.9192 9.3402C16.7372 9.3882 17.4702 9.7782 17.9822 10.4022C17.9941 10.4156 18.0026 10.4319 18.0069 10.4496C18.0112 10.4673 18.0111 10.4857 18.0067 10.5033C17.7647 11.1953 17.0622 12.0073 17.0532 12.5282Z"
@@ -133,18 +169,11 @@ export default function LoginSection() {
                     </button>
                   </div>
                 </div>
-                <Link
-                  href={`/services?signup=1&role=${role}`}
-                  className="block w-full rounded-md border-2 border-white p-3 text-center font-medium text-white transition-colors hover:bg-white hover:text-[#00418d]"
-                >
-                  New to SkillKwiz? Sign Up as {roles[role].label}
-                </Link>
               </form>
             </div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
+          </motion.div>
+        </div>
+      </section>
     </MotionConfig>
   )
 }
