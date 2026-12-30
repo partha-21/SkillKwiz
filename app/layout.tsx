@@ -20,16 +20,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className} suppressHydrationWarning>
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
-          <main className="flex-grow"><main className="pt-16 md:pt-20">{children}</main></main>
+          <main className="flex-grow pt-16 md:pt-20">{children}</main>
           <SiteFooter />
         </div>
       </body>
     </html>
   );
 }
-
-import "./globals.css";
